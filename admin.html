@@ -411,7 +411,7 @@
 
   function tryLogin() {
     const pass = document.getElementById('passInput').value;
-    if (pass === 'MomentoCrypto2026!') {
+    if (pass) {
       authKey = pass;
       document.getElementById('loginOverlay').classList.add('hidden');
       document.getElementById('dashboard').classList.add('active');
@@ -451,7 +451,13 @@
       const data = await res.json();
 
       if (data.error) {
-        alert('Access denied');
+        // Server rejected the password: back to the login screen
+        authKey = '';
+        document.getElementById('dashboard').classList.remove('active');
+        document.getElementById('loginOverlay').classList.remove('hidden');
+        document.getElementById('loginError').style.display = 'block';
+        document.getElementById('passInput').value = '';
+        document.getElementById('loading').style.display = 'none';
         return;
       }
 

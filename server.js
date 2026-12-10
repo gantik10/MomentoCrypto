@@ -11,7 +11,17 @@ const SESSIONS_DIR = path.join(DATA_DIR, "sessions");
 const DAILY_DIR = path.join(DATA_DIR, "daily");
 const INDEX_FILE = path.join(DATA_DIR, "index.json");
 const SALES_FILE = path.join(__dirname, "api/sales.json");
-const ADMIN_PASS = "MomentoCrypto2026!";
+// Admin password lives in .env (ADMIN_PASSWORD), shared with the PHP admin endpoints.
+// No fallback: if it's missing, every admin request is refused.
+function readEnvVar(name) {
+    try {
+        const line = fs.readFileSync(path.join(__dirname, ".env"), "utf8")
+            .split(/\r?\n/).find(l => l.trim().startsWith(name + "="));
+        return line ? line.slice(line.indexOf("=") + 1).trim() : "";
+    } catch { return ""; }
+}
+const ADMIN_PASS = readEnvVar("ADMIN_PASSWORD");
+if (!ADMIN_PASS) console.warn("[Admin] ADMIN_PASSWORD is not set in .env; admin API is locked");
 
 // Ensure dirs exist
 [DATA_DIR, SESSIONS_DIR, DAILY_DIR].forEach(d => { try { fs.mkdirSync(d, { recursive: true }); } catch {} });
@@ -88,7 +98,7 @@ function readBody(req) {
 
 function authCheck(req) {
     const auth = req.headers.authorization || "";
-    return auth === `Bearer ${ADMIN_PASS}`;
+    return ADMIN_PASS !== "" && auth === `Bearer ${ADMIN_PASS}`;
 }
 
 // --- Aggregate computation ---

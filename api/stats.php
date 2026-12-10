@@ -2,10 +2,19 @@
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 
-// Simple auth
-$password = 'MomentoCrypto2026!';
-$auth = $_GET['key'] ?? '';
-if ($auth !== $password) {
+// Simple auth: ADMIN_PASSWORD from .env, no fallback
+$env = [];
+$envFile = __DIR__ . '/../.env';
+if (is_readable($envFile)) {
+    foreach (file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+        if (str_starts_with(trim($line), '#') || !str_contains($line, '=')) continue;
+        [$k, $v] = explode('=', $line, 2);
+        $env[trim($k)] = trim($v);
+    }
+}
+$password = $env['ADMIN_PASSWORD'] ?? '';
+$auth = (string)($_GET['key'] ?? '');
+if ($password === '' || !hash_equals($password, $auth)) {
     http_response_code(401);
     echo json_encode(['error' => 'Unauthorized']);
     exit;

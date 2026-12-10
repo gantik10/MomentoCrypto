@@ -20,10 +20,10 @@ if (file_exists($envFile)) {
         $env[trim($key)] = trim($val);
     }
 }
-$ADMIN_PASS = $env['ADMIN_PASSWORD'] ?? 'MomentoCrypto2026!';
+$ADMIN_PASS = $env['ADMIN_PASSWORD'] ?? '';
 
 $auth = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
-if ($auth !== 'Bearer ' . $ADMIN_PASS) {
+if ($ADMIN_PASS === '' || !hash_equals('Bearer ' . $ADMIN_PASS, $auth)) {
     http_response_code(401);
     echo json_encode(['error' => 'Unauthorized']);
     exit;
